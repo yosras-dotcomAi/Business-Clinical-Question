@@ -7,6 +7,15 @@
 | Live dashboard | [GCC TAVI Market Opportunity Model](https://tavi-gcc-market-opportunity-mode-iy7nxbmcjkkcg6eudp7aud.streamlit.app/) |
 | Companion repo | [TAVI-GCC-market-opportunity-mode](https://github.com/yosras-dotcomAi/TAVI-GCC-market-opportunity-mode) |
 
+## Summary
+
+1. **Share grows in two ways, and capacity gates the first.** Treating more patients (the pie) comes before winning a larger slice. England performed about 136 TAVI procedures per million people in 2022/23, below Western Europe and the US (141 and 176 per million in 2019).
+2. **Patients treated with an admission wait longest.** In NHS England data for September 2026, 4.49% of admitted Cardiology pathways waited over 52 weeks, against 0.75% of pathways still waiting. Hospitals differ widely, from about 44% to 97% treated within 18 weeks.
+3. **At today's demand, extra capacity changes little. When referrals grow, it matters a lot.** In the simulation, 10% more referrals raise the average wait from 142 to 194 days unless procedure slots also grow.
+4. **Capacity has to grow across the whole pathway.** At 30% more referrals, adding procedure slots alone leaves the wait near 250 days. Adding capacity at assessment, heart team and procedure stages together brings it to about 155 days.
+
+The simulation results are **assumption-based, not forecasts**, and the NHS data is specialty-level, not TAVI-specific. See Limitations.
+
 ## The answer first
 
 TAVI share does not grow only by winning against competitors. It grows in two ways, and most of the room is in the first:
@@ -35,7 +44,7 @@ flowchart LR
 
 ## Growth levers
 
-Each lever is a **hypothesis to test**, not a conclusion. Results get added to this table as the analysis is built.
+Each lever is a **hypothesis to test**, not a conclusion. The evidence status of each one is summarised below the tables.
 
 ### Grow the pie
 
@@ -51,13 +60,19 @@ Each lever is a **hypothesis to test**, not a conclusion. Results get added to t
 | # | Lever | Question | Metric | Public data |
 |---|---|---|---|---|
 | 5 | Centre readiness | How quickly does a new centre reach independent, steady volume? | Time to first case, cases per operator | NICOR centre volume reports |
-| 6 | Valve availability | Are cases delayed or changed because a valve size is not in stock? | Cases delayed by stock, size mix | Synthetic supply simulation |
+| 6 | Valve availability | Are cases delayed or changed because a valve size is not in stock? | Cases delayed by stock, size mix | Not tested yet (needs a supply simulation) |
 | 7 | Procurement | How do central tenders and purchasing rules shape which valve a hospital can use? | Tender cycle, listed products | Public tender and catalogue notices |
 | 8 | Outcomes evidence | Which outcomes do clinicians and buyers look at before choosing a valve? | Mortality, stroke, pacemaker rates | NICOR registry reports |
 
-## How the levers will be ranked
+## Evidence status of each lever
 
-Each lever is scored on **impact** (extra procedures per year in the model) and **feasibility** (time and cost to act), then plotted on a simple 2x2 grid in the dashboard. The output is a short list of two or three levers to act on first, not a long list of ideas.
+| Lever | Evidence so far |
+|---|---|
+| 2. Referral speed | NHS waiting-time data and the simulation both point to it |
+| 3. Lab and bed capacity | Supported by the UK centre survey and the simulation |
+| 4. New centres | Benchmark only (136 procedures per million in England); not modelled |
+| 5. Centre readiness | Guideline criteria identified; centre-level data not collected |
+| 1, 6, 7, 8 | Hypotheses, not yet tested |
 
 ## First results: NHS England RTT, September 2026
 
@@ -127,12 +142,15 @@ python simulate_pathway.py
 
 Outputs: `data/synthetic_tavi_pathway_baseline.csv` (one year of synthetic referrals), `results/scenario_levers.csv`, `results/scenario_stress_test.csv`, `charts/chart_pathway_scenarios.png`.
 
-## Sub-questions behind the analysis
+## Recommendations
 
-1. **Volume and growth:** how have TAVI volumes changed compared with surgical aortic valve replacement (SAVR)?
-2. **Capacity and waiting:** where is the gap between patients with severe aortic stenosis and lab and bed throughput?
-3. **Age and length of stay:** as TAVI reaches lower-risk and younger patients, how do length of stay and resource use change?
-4. **Benchmarking:** can UK performance be a baseline for GCC readiness, and what does not transfer?
+These follow from the simulation and public benchmarks above. They are directions to test with real centre data, not forecasts.
+
+1. **Plan capacity before pushing for share.** In the model, 10% more referrals needed about one extra procedure slot a week to keep the wait near the baseline (148 against 142 days).
+2. **Fund the whole pathway, not one stage.** In the model, 20% more referrals needed about two extra slots at each stage (about 150 days), and 30% needed about three (155 days). Procedure slots alone were not enough.
+3. **Look for delay inside the pathway first.** At current demand the fixed delays between steps mattered more than extra slots. Ask centres where the time goes between referral and heart team decision.
+4. **Start with centres that already meet Heart Valve Centre standards.** The 2025 ESC/EACTS guideline expects on-site cardiac surgery with 24-hour cover, a Heart Team and high volume (about 100 TAVI procedures a year per centre). Screen target centres against this list using public information.
+5. **Replace assumptions with data.** The most useful next data are centre-level TAVI volumes and referral-to-procedure times from published registry reports.
 
 ## Data sources
 
@@ -144,22 +162,32 @@ Outputs: `data/synthetic_tavi_pathway_baseline.csv` (one year of synthetic refer
 
 **Coding note.** TAVI is not one OPCS-4 code. NICE coding guidance records TAVI as an aortic valve code in `K26.-` together with an approach code: `Y79.-` (transluminal) or `Y49.4` (transapical). Surgical valve replacement also sits in `K26.-`, so counting `K26` alone mixes the two ([Bortolussi et al., BMJ Open 2019](https://discovery-pp.ucl.ac.uk/id/eprint/10072218/1/e023316.full.pdf)). The diagnosis code is ICD-10 `I35.0`. Public HES tables are aggregated, so TAVI volumes here come from NICOR reports.
 
-## Status
+## Status and next steps
+
+**Done**
 
 - [x] Business and clinical questions defined
 - [x] Companion dashboard live
-- [x] RTT Cardiology and Cardiothoracic baseline added to `data/`
-- [x] Baseline analysis script and chart added
-- [x] Pathway simulation (synthetic) added
-- [ ] Lever ranking added to the dashboard
-- [ ] Recommendations added to this README
+- [x] NHS RTT Cardiology and Cardiothoracic baseline, with script and chart
+- [x] Pathway simulation (synthetic), scenarios and results
+- [x] Recommendations
+
+**Next steps**
+
+- Compare TAVI volumes with surgical aortic valve replacement using published registry reports.
+- Analyse age and length of stay as TAVI reaches lower-risk patients.
+- Test levers 1, 6, 7 and 8 with public data (lever 6 needs a supply simulation that is not built yet).
+- Replace the assumed capacity and delay values with centre-level public data.
+- Bring the scenario results into the Opportunity Model dashboard.
 
 ## Limitations
 
 - RTT data does not isolate TAVI patients.
 - The NHS is a single-payer system with a different age structure and funding model from GCC markets, so benchmarks show direction, not forecasts.
 - Patient-level pathway data is synthetic. Market share inputs are assumptions until real figures are available from public sources.
+- Recommendations rest on assumption-based modelling and specialty-level data, so they are directions to test.
 
 ## Author
+
 **Yosra El Nagar**, Cath Lab Head Nurse moving into Healthcare Data Analytics. [LinkedIn](https://www.linkedin.com/in/yosra-nagar-9a6862118/)
 GitHub: [@yosras-dotcomAi](https://github.com/yosras-dotcomAi)
